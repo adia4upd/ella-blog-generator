@@ -1,0 +1,423 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연예인 꿀템 블로그 생성기 · 엘라솔루션</title>
+<style>
+  :root{
+    --bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;
+    --txt:#e8eaf0;--sub:#9aa3b2;--mut:#6b7280;
+    --accent:#22c55e;--accent2:#22d3ee;--gold:#fbbf24;--chip:#242936;--hl:#fde047;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 90px}
+  header{display:flex;align-items:center;gap:11px;margin-bottom:4px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px}
+  h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.3px}
+  .tag{font-size:12px;color:var(--sub)}
+  nav{display:flex;gap:6px;margin:14px 0 2px;flex-wrap:wrap}
+  nav button{background:var(--panel);border:1px solid var(--line);color:var(--sub);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+  nav button.on{background:var(--accent);border-color:var(--accent);color:#04120b}
+  .hide{display:none!important}
+  .linkbtn{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px;color:var(--txt);cursor:pointer;text-decoration:none}
+  .linkbtn:hover{border-color:var(--accent2)}
+  .topic{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+  .topic .kw{font-size:14px;font-weight:800;color:var(--accent2)}
+  .topic .ti{font-size:13px;margin-top:6px;line-height:1.55}
+  .topic .in{font-size:11.5px;color:var(--sub);margin-top:7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .panel h2{font-size:14px;margin:0 0 12px;font-weight:800}
+  label{display:block;font-size:12px;color:var(--sub);margin:0 0 5px;font-weight:600}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:10px 11px;font-size:14px;font-family:inherit}
+  textarea{resize:vertical;line-height:1.5}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  .grid{display:grid;gap:11px;grid-template-columns:1fr 1fr}
+  .grid.g3{grid-template-columns:1fr 1fr 1fr}
+  .full{grid-column:1/-1}
+  @media(max-width:620px){.grid,.grid.g3{grid-template-columns:1fr}}
+  .btn{background:var(--accent);color:#04120b;border:none;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
+  .btn.sec{background:var(--chip);color:var(--txt);border:1px solid var(--line);width:auto;padding:7px 12px;font-size:12.5px;font-weight:700}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;cursor:pointer}
+  .chk input{width:auto}
+  .hint{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.5}
+  .out{display:none}
+  .titlecard{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .titlecard .t{font-size:14px;font-weight:600;line-height:1.45}
+  .titlecard .t b{color:var(--accent)}
+  pre.body{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;line-height:1.75;margin:0;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:15px}
+  .legend{font-size:12px;color:var(--sub);background:var(--panel2);border:1px dashed var(--line);border-radius:9px;padding:10px 12px;margin-bottom:12px;line-height:1.7}
+  .legend .k{color:var(--gold);font-weight:700}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent);color:#04120b;padding:10px 18px;border-radius:10px;font-weight:800;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+  .toast.show{opacity:1}
+  .sec-title{font-size:12px;color:var(--sub);font-weight:700;margin:16px 0 8px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="logo">📝</div>
+    <div>
+      <h1>연예인 꿀템 블로그 생성기</h1>
+      <div class="tag">제품 정보 입력 → 제목5개 + 발행용 초안 자동 (네이버 SEO 포맷)</div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="on" data-tab="write">✍️ 글 생성</button>
+    <button data-tab="keyword">🔥 키워드 소재</button>
+    <button data-tab="thumb">🖼️ 썸네일</button>
+  </nav>
+
+  <section id="write">
+  <div class="panel">
+    <h2>① 제품 정보 입력</h2>
+    <div class="grid">
+      <div class="full"><label>제품명 *</label><input id="product" placeholder="예: 비에날씬 프로 BNR17 다이어트 유산균"></div>
+      <div><label>핵심 키워드 (카테고리)</label><input id="cat" placeholder="예: 다이어트 유산균"></div>
+      <div><label>연예인 / 화제 인물 <span class="hint" style="display:inline">(선택)</span></label><input id="celeb" placeholder="예: 고준희"></div>
+      <div class="full"><label>반전 포인트 "왜?" <span class="hint" style="display:inline">(이 포맷의 심장)</span></label><input id="twist" placeholder="예: 유산균이라 냉장고에 보관해야 함"></div>
+      <div class="full"><label>핵심 셀링포인트 <span class="hint" style="display:inline">(쉼표로 구분)</span></label><input id="points" placeholder="예: 체지방 감소 개별인정, 하루 1캡슐, 모유유래 BNR17"></div>
+      <div><label>정가</label><input id="price0" placeholder="예: 99,000원"></div>
+      <div><label>할인가</label><input id="price1" placeholder="예: 54,000원"></div>
+      <div><label>할인율</label><input id="sale" placeholder="예: 45%"></div>
+      <div><label>평점 / 리뷰수</label><input id="review" placeholder="예: 4.6점 / 56개"></div>
+      <div class="full"><label>제휴 링크 *</label><input id="link" placeholder="예: https://naver.me/..."></div>
+      <div class="full"><label>주의사항 <span class="hint" style="display:inline">(선택 · 쉼표로 구분)</span></label><input id="caution" placeholder="예: 초기 가스참, 임산부 상담"></div>
+    </div>
+
+    <div class="sec-title">② 옵션</div>
+    <div class="grid g3">
+      <div><label>글 톤</label>
+        <select id="tone"><option value="info">정보전달형 (추천·전환↑)</option><option value="story">3인칭 체험형 (이슈)</option></select>
+      </div>
+      <div><label>제휴 플랫폼 (고지문구)</label>
+        <select id="platform"><option value="naver">네이버 브랜드커넥트</option><option value="coupang">쿠팡 파트너스</option></select>
+      </div>
+      <div><label>건강기능식품?</label>
+        <select id="hf"><option value="no">일반 제품</option><option value="yes">건기식 (표현 안전모드)</option></select>
+      </div>
+    </div>
+    <label class="chk full" style="margin-top:11px"><input type="checkbox" id="clip" checked> 네이버 클립(영상) 삽입 자리 넣기 <span class="hint" style="display:inline">— 15초+ 동영상 = 지수 가산점</span></label>
+
+    <div class="mrow" style="margin-top:14px"><label>Anthropic API 키 <span class="hint" style="display:inline">(AI 글쓰기용 · 이 브라우저에만 저장, 코드·서버엔 안 감)</span></label><input id="apikey" type="password" placeholder="sk-ant-..." oninput="saveKey()"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" style="flex:1;min-width:200px" onclick="aiGenerate()">🤖 AI로 진짜 쓰기 (키 필요·유료)</button>
+      <button class="btn sec" onclick="generate()">🧩 템플릿(무료)</button>
+    </div>
+    <div class="hint" style="margin-top:6px">AI 글쓰기 = 매번 새로 쓴 사람 같은 글(sonnet 모델, 1편 몇 센트). 키 없으면 템플릿으로 뼈대만.</div>
+  </div>
+
+  <div class="panel out" id="out">
+    <h2>✅ 제목 추천 5개 <span class="hint" style="display:inline">(핵심 키워드 앞쪽 배치)</span></h2>
+    <div id="titles"></div>
+
+    <div class="row" style="justify-content:space-between;margin:18px 0 10px">
+      <h2 style="margin:0">📄 본문 초안</h2>
+      <button class="btn sec" onclick="copyBody()">📋 본문 전체 복사</button>
+    </div>
+    <div class="legend">
+      <span class="k">📷 이미지</span> = 사진 자리 · <span class="k">🎨 편집프롬프트</span> = <b style="color:var(--txt)">참고 실물사진을 첨부한 뒤</b> 붙여넣는 편집 명령(제품은 그대로, 배경·컨셉만 맞춤) · <span class="k">" "</span> = 형광펜 강조<br>
+      💡 GPT이미지 편집 / 힉스필드(nano-banana) 같은 <b style="color:var(--txt)">이미지 편집(img2img)</b>에 <b style="color:var(--txt)">참고 이미지 첨부 → 🎨 프롬프트 붙여넣기</b>. 그래야 딴 제품 아닌 진짜 그 제품 사진이 나와요
+    </div>
+    <pre class="body" id="body"></pre>
+  </div>
+  </section>
+
+  <section id="keyword" class="hide">
+    <div class="panel">
+      <h2>🔎 오늘의 키워드 소스</h2>
+      <p style="font-size:12.5px;color:var(--sub);margin:0 0 12px;line-height:1.6">아래 버튼으로 열어서 <b style="color:var(--txt)">오늘 뜨는 검색어·쇼핑 키워드</b>를 훑고, 상위 키워드를 아래에 붙여넣으세요. (실시간 순위는 이 사이트들이 정확해요)</p>
+      <div class="row" id="kwlinks"></div>
+    </div>
+    <div class="panel">
+      <h2>📝 키워드 → 오늘 쓸 주제 자동 추천</h2>
+      <p style="font-size:12.5px;color:var(--sub);margin:0 0 10px;line-height:1.6"><b style="color:var(--txt)">상위 키워드를 한 줄에 하나씩</b> 붙여넣고 버튼을 누르세요.</p>
+      <textarea id="kwinput" rows="6" placeholder="예:&#10;다이어트 유산균&#10;여름 차량용 거치대&#10;환절기 영양제&#10;혼밥 밀키트"></textarea>
+      <div style="margin-top:11px"><button class="btn" onclick="genTopics()">📌 오늘 쓸 주제 추천</button></div>
+      <div id="topics" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section id="thumb" class="hide">
+    <div class="panel">
+      <h2>🖼️ 네이버 대표 썸네일 만들기</h2>
+      <p style="font-size:12.5px;color:var(--sub);margin:0 0 12px;line-height:1.6">네이버 홈·검색에 뜨는 <b style="color:var(--txt)">대표사진</b>이에요. 문구·배경 정해서 PNG 저장 → 블로그 글 <b style="color:var(--txt)">맨 위 첫 사진</b>으로 넣으면 그게 대표 썸네일이 돼요.</p>
+      <div class="grid">
+        <div class="full"><label>큰 문구 (후킹 · 줄바꿈 가능)</label><textarea id="th-title" rows="2" oninput="drawThumb()" placeholder="예: 고준희 냉장고 속 그 초록색 정체"></textarea></div>
+        <div><label>작은 라벨 (선택)</label><input id="th-label" oninput="drawThumb()" placeholder="예: 다이어트 유산균"></div>
+        <div><label>비율</label><select id="th-ratio" onchange="drawThumb()"><option value="1">정사각 1080×1080 (홈·검색 추천)</option><option value="wide">가로 1200×630</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px;align-items:center">
+        <span style="font-size:12px;color:var(--sub);font-weight:700">배경</span>
+        <span id="th-bgs" class="row"></span>
+        <button class="btn sec" onclick="document.getElementById('th-img').click()">🖼 제품사진 업로드</button>
+        <input type="file" id="th-img" accept="image/*" class="hide" onchange="loadThumbImg(event)">
+      </div>
+      <div style="margin-top:14px;overflow:auto;text-align:center"><canvas id="th-canvas" style="max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:12px"></canvas></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="downloadThumb()">⬇️ 썸네일 PNG 저장</button>
+        <button class="btn sec" onclick="fillFromWrite()">✍️ 글 생성 정보에서 문구 가져오기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY='ella_blog_gen_v1';
+const FIELDS=['product','cat','celeb','twist','points','price0','price1','sale','review','link','caution','tone','platform','hf','clip'];
+// restore
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');FIELDS.forEach(f=>{if(s[f]!==undefined){if(f==='clip')$( f).checked=s[f];else $(f).value=s[f];}});}catch(e){}
+function persist(){const s={};FIELDS.forEach(f=>s[f]=f==='clip'?$(f).checked:$(f).value);localStorage.setItem(KEY,JSON.stringify(s));}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500);}
+
+function generate(){
+  const product=$('product').value.trim();
+  if(!product){toast('제품명을 입력하세요');return;}
+  persist();
+  const cat=$('cat').value.trim()||'제품';
+  const celeb=$('celeb').value.trim();
+  const twist=$('twist').value.trim();
+  const points=$('points').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const p0=$('price0').value.trim(), p1=$('price1').value.trim(), sale=$('sale').value.trim();
+  const review=$('review').value.trim();
+  const link=$('link').value.trim()||'[제휴 링크]';
+  const cautions=$('caution').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const tone=$('tone').value, platform=$('platform').value, hf=$('hf').value==='yes', clip=$('clip').checked;
+
+  // ===== 제목 5개 =====
+  const kw=cat;
+  const cparts=celeb?celeb+' ':'';
+  const titles=[
+    `${kw} 효과 진짜일까? ${celeb?celeb+'도 챙긴다는 ':''}${product} 총정리`,
+    `${product} 후기·효과·먹는 법 한눈에${twist?' ('+twist+')':''}`,
+    `${kw} 추천 | ${cparts}${product} 정체`,
+    `${cparts}${kw}, 왜 난리인지 정리해봤어요 (${product})`,
+    `${product} 사기 전 꼭 봐야 할 ${kw} 정보 총정리`,
+  ];
+  $('titles').innerHTML=titles.map((t,i)=>`<div class="titlecard"><div class="t"><b>${i+1}.</b> ${esc(t)}</div><button class="btn sec" onclick="cpText(this,${JSON.stringify(t).replace(/"/g,'&quot;')})">복사</button></div>`).join('');
+
+  // ===== 본문 =====
+  const L=[]; // lines
+  const img=(d,p)=>{L.push(`📷 이미지: ${d}`);L.push(`🎨 편집프롬프트: 첨부한 참고 이미지 그대로 유지(제품·인물 형태/색/로고/라벨 변경 금지, 새 제품 생성 금지). 배경·조명·구도만 "${p||d}"에 맞춰 사실적으로 합성. 실사 광고컷, 자연광, 4k.`);};
+  const br=()=>L.push('');
+
+  // 도입
+  if(tone==='info'){
+    L.push(`요즘 ${cat} 중에 유독 ${pick(['난리 난','화제인','품절 대란인'])} 제품이 하나 있죠. 바로 "${product}".`);
+    if(celeb) L.push(`${celeb}가 ${pick(['챙긴다고','매일 쓴다고','루틴으로 삼는다고'])} 알려지면서 더 화제가 됐는데요.`);
+  }else{
+    L.push(`요즘 ${cparts}${cat}가 화제죠.${celeb?` 특히 ${celeb} 근황에 반응이 뜨거운데요.`:''}`);
+    if(celeb) L.push(`${celeb}가 ${pick(['영상에서 슬쩍 보여주고 끊는 바람에','대놓고 안 알려주는 바람에'])}, "저게 뭔데?" 궁금해하는 분들이 정말 많더라고요.`);
+  }
+  br();
+  img(celeb?`${celeb} 관련 화제 장면 캡처 — 검색: "${celeb} ${cat}"`:`${cat} 대표 이미지 — 검색: "${cat}"`);
+  if(clip){br();L.push(`👇 [네이버 클립 삽입] (15초 이상 동영상 = 지수 가산점, 꼭 넣기)`);}
+  br();
+  L.push(tone==='info'
+    ? `"이거 진짜 효과 있어?" 궁금하신 분들 위해, 살까 말까 고민되는 포인트만 이 글에 정리했어요.`
+    : `그래서 그 정체, 제가 대신 ${pick(['알아봤습니다','파헤쳐봤어요'])}.`);
+
+  // 정체 / 제품
+  br();L.push(`## 🔍 ${tone==='info'?'대체 뭐길래?':`정체는 "${product}"`}`);br();
+  L.push(`핵심은 "${product}"${points.length?`, ${pick(['특히','무엇보다'])} ${points[0]}`:''}예요.`);
+  br();img(`제품 정면 이미지 — 검색: "${product}" 또는 실물 직접 촬영(지수에 더 좋음)`);
+  if(points.length>1){br();L.push(`정리하면 이런 특징이 있어요.`);points.forEach(pt=>L.push(`- ${pt}`));}
+
+  // 반전 포인트
+  if(twist){
+    br();L.push(`## 🤔 "${twist}" — 왜 그럴까?`);br();
+    L.push(`이게 은근 중요한 포인트예요. ${pick(['이유를 알고 나면','알고 보면'])} 별거 아닌데, 모르면 놓치기 쉽거든요.`);
+    L.push(`"${twist}" — 이 디테일 하나가 ${pick(['꾸준함을 만드는','효과를 좌우하는'])} 열쇠예요.`);
+    br();img(`"${twist}" 관련 상황 컷 — 직접 촬영 강력 추천(생활 사진이 DIA+에 유리)`);
+  }
+
+  // 사용법
+  br();L.push(`## 🥄 어떻게 ${hf?'먹어요':'써요'}?`);br();
+  L.push(`${points.length?points.filter(p=>/캡슐|알|포|스틱|하루|일|회|ml|잔/.test(p)).map(p=>'- '+p).join('\n')||'- 사용법은 제품 상세페이지 기준으로 정리하세요':'- 사용법은 제품 상세페이지 기준으로 정리하세요'}`);
+  if(twist)L.push(`- ${twist} (위에서 말한 그 이유예요)`);
+  br();img(`사용/섭취 장면 — 손에 제품 올린 컷, 크기 가늠되게 직접 촬영`);
+
+  // 효과 솔직
+  br();L.push(`## 💬 그래서 진짜 효과 있어요?`);br();
+  if(hf){
+    L.push(`솔직하게 말할게요. ${pick(['이건','건강기능식품은'])} "먹자마자 확 바뀌는" 그런 게 아니에요. 기능성도 "${pick(['도움을 줄 수 있다','도움을 줄 수 있음'])}"는 거고, "진짜 관건은 꾸준히 챙기는 것"이에요.`);
+  }else{
+    L.push(`솔직히 ${pick(['과장 없이','냉정하게'])} 말하면, ${pick(['만능은 아니에요','모두에게 완벽하진 않아요'])}. 다만 "${points[0]||product}" 부분에서 만족한다는 반응이 많아요.`);
+  }
+  if(review){br();L.push(`실제 후기(평점 "${review}")를 봐도 ${pick(['꾸준히 쓴 사람들','실사용자들'])}의 만족도가 괜찮은 편이에요.`);br();img(`구매처 리뷰·평점 캡처 — 별점 보이게`);}
+
+  // 주의
+  br();L.push(`## ⚠️ 이건 알고 ${hf?'드세요':'쓰세요'} (솔직 파트)`);br();
+  if(cautions.length){cautions.forEach(c=>L.push(`- ${c}`));}
+  if(hf){L.push(`- 임산부·수유부·질환 치료 중이라면 전문가와 상담 후`);L.push(`- 자세한 성분·주의사항은 제품 상세페이지 꼭 확인`);}
+  else if(!cautions.length){L.push(`- 사용 전 상세페이지의 주의사항을 확인하세요`);}
+  L.push(`> 이 "단점·주의" 파트가 상위노출의 숨은 무기예요. 광고 같지 않고 정보 같아서 네이버도 사람도 신뢰해요.`);
+
+  // 가격 / 구매
+  br();L.push(`## 💰 가격 / 구매 정보`);br();
+  if(p1){L.push(`${p0?`원래 ${p0}인데 지금 `:''}"${sale?sale+' 할인 ':''}${p1}"${pick(['이에요','이더라고요'])}.`);br();img(`할인가 ${p1} 표시 캡처`);}
+  br();L.push(`👉 [${celeb?celeb+' ':''}${cat} 보러가기](${link})`);
+
+  // 마무리 이미지
+  br();img(`제품 감성 마무리 컷 — 직접 촬영 또는 검색: "${cat} 감성"`);
+
+  // 고지 + 태그
+  br();L.push(`---`);
+  L.push(platform==='naver'
+    ? `이 포스팅은 네이버 브랜드커넥트 활동의 일환으로, 일정액의 수수료를 제공받습니다.`
+    : `이 포스팅은 쿠팡 파트너스 활동의 일환으로, 일정액의 수수료를 제공받습니다.`);
+  br();
+  const tags=[cat,product,celeb?celeb+cat:'',...points.slice(0,2)].filter(Boolean).map(t=>'#'+t.replace(/\s/g,''));
+  L.push(tags.join(' '));
+
+  $('body').textContent=L.join('\n');
+  $('out').style.display='block';
+  $('out').scrollIntoView({behavior:'smooth'});
+  toast('초안 생성 완료!');
+}
+
+function copyBody(){navigator.clipboard.writeText($('body').textContent).then(()=>toast('본문 전체 복사됨!'));}
+
+// ===== AI 글쓰기 (Claude API 직접 호출) =====
+const KKEY='ella_anthropic_key';
+try{const k=localStorage.getItem(KKEY);if(k)$('apikey').value=k;}catch(e){}
+function saveKey(){try{localStorage.setItem(KKEY,($('apikey').value||'').trim());}catch(e){}}
+async function aiGenerate(){
+  const key=($('apikey').value||'').trim();
+  if(!key){toast('먼저 API 키를 입력하세요');$('apikey').focus();return;}
+  const product=$('product').value.trim();
+  if(!product){toast('제품명을 입력하세요');return;}
+  persist();saveKey();
+  const cat=$('cat').value.trim()||'제품';
+  const celeb=$('celeb').value.trim(), twist=$('twist').value.trim(), points=$('points').value.trim();
+  const p0=$('price0').value.trim(),p1=$('price1').value.trim(),sale=$('sale').value.trim();
+  const review=$('review').value.trim(), link=$('link').value.trim()||'[제휴 링크]', cautions=$('caution').value.trim();
+  const tone=$('tone').value, platform=$('platform').value, hf=$('hf').value==='yes';
+  const disc=platform==='naver'?'이 포스팅은 네이버 브랜드커넥트 활동의 일환으로, 일정액의 수수료를 제공받습니다.':'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 일정액의 수수료를 제공받습니다.';
+  const sys=`너는 네이버 블로그 상위노출에 능한 한국인 카피라이터야. 광고 티 안 나고 사람이 직접 쓴 것 같은 자연스러운 정보성 글을 쓴다.
+규칙:
+- 톤: ${tone==='info'?'정보전달형 + 트렌드 훅':'3인칭 체험형(큐레이션)'}. "내가 먹어봤다" 같은 1인칭 실제경험 단정 금지. "알아봤어요/후기를 보니" 같은 3인칭 큐레이션 톤.
+- 제목 5개: 핵심 키워드를 앞쪽에 배치, 클릭 유도, 키워드 과다 금지.
+- 본문: 1500자 내외. ## 소제목 구조. 짧은 문단과 잦은 줄바꿈(네이버 블로그 호흡). 형광펜으로 강조할 핵심 문장은 큰따옴표 " " 로 감싸기. 단점·주의사항 파트를 솔직하게 포함.
+- 문장 사이 이미지 자리는 아래 2줄 세트로 표기(6~9곳). 사용자는 실제 참고사진(제품·인물 실물)을 첨부해서 '이미지 편집(img2img)'으로 쓸 거임. 그러니 새로 그리는 프롬프트가 아니라, 첨부 이미지를 유지·활용하는 '편집 지시문'으로 써라:
+  📷 이미지: (한국어로 어떤 컷인지 한 줄)
+  🎨 편집프롬프트: (첨부한 참고 이미지를 기준으로, 제품/인물의 형태·색·로고·라벨은 그대로 유지하고 배경/장면/조명/구도만 사실적으로 바꾸는 편집 지시문 한 줄. "새 제품을 만들거나 형태를 바꾸지 말고"를 반드시 포함. 예: "첨부한 제품 그대로 유지(형태·색·로고 변경 금지), 밝은 주방 대리석 위에 놓인 장면으로 배경만 합성, 아침 자연광, 얕은 심도, 실사 광고컷 4k")
+- CTA에 제휴 링크는 준 그대로 넣기. 맨 끝에 고지문구와 해시태그 5~7개.
+${hf?'- 건강기능식품이므로 효능 표현은 "체지방 감소에 도움을 줄 수 있는"처럼 "도움을 줄 수 있는"까지만. "살이 빠진다/치료된다" 등 단정·질병 표현 절대 금지.':''}
+- 마크다운 굵게(**)는 쓰지 말 것(네이버에서 안 먹힘). 순수 텍스트로.
+- 출력: 맨 위 "## 제목 추천 5개" 아래 1~5 번호로 제목, 그다음 "## 본문" 아래 본문 전체.`;
+  const usr=`아래 제품으로 써줘.
+- 제품명: ${product}
+- 핵심 키워드(카테고리): ${cat}
+${celeb?'- 연예인/화제 인물: '+celeb+'\n':''}${twist?'- 반전 포인트(왜?): '+twist+'\n':''}${points?'- 핵심 셀링포인트: '+points+'\n':''}${p1?'- 가격: '+(p0?p0+' → ':'')+(sale?sale+' 할인 ':'')+p1+'\n':''}${review?'- 평점/리뷰: '+review+'\n':''}${cautions?'- 주의사항: '+cautions+'\n':''}- 제휴 링크(CTA에 그대로): ${link}
+- 고지문구(맨 끝): ${disc}`;
+  $('titles').innerHTML='<div class="topic"><div class="ti">🤖 AI가 글을 쓰는 중… (10~30초)</div></div>';
+  $('body').textContent='생성 중…';
+  $('out').style.display='block';$('out').scrollIntoView({behavior:'smooth'});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5',max_tokens:4096,system:sys,messages:[{role:'user',content:usr}]})});
+    if(!res.ok){const t=await res.text();throw new Error(res.status+' '+t.slice(0,300));}
+    const data=await res.json();
+    const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    $('titles').innerHTML='<div class="topic"><div class="ti">🤖 AI 생성 완료 — 아래 전체(제목 5개 + 본문)를 복사해서 쓰세요.</div></div>';
+    $('body').textContent=text||'(빈 응답)';
+    toast('AI 글 생성 완료!');
+  }catch(e){
+    $('titles').innerHTML='';$('body').textContent='';$('out').style.display='none';
+    toast('실패: '+String(e.message).slice(0,50));
+    alert('AI 호출 실패\n\n'+e.message+'\n\n체크: 401=키 오류 / 400=요청 오류 / 429=한도 / 그 외=결제·크레딧·인터넷 확인.\n(파일을 더블클릭 실행 중이면 CORS로 막힐 수 있어요 — 그땐 온라인 배포본에서 쓰세요.)');
+  }
+}
+function cpText(btn,t){navigator.clipboard.writeText(t).then(()=>{btn.textContent='복사됨';toast('복사됨!');setTimeout(()=>btn.textContent='복사',1200);});}
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ===== 탭 =====
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $('write').classList.toggle('hide',b.dataset.tab!=='write');
+  $('keyword').classList.toggle('hide',b.dataset.tab!=='keyword');
+  $('thumb').classList.toggle('hide',b.dataset.tab!=='thumb');
+});
+// ===== 키워드 소스 링크 =====
+const KWLINKS=[
+  ['📊 데이터랩 쇼핑인사이트','https://datalab.naver.com/shoppingInsight/sCategory.naver'],
+  ['📈 데이터랩 검색어트렌드','https://datalab.naver.com/keyword/trendSearch.naver'],
+  ['🔦 아이템스카우트','https://www.itemscout.io/'],
+  ['🛒 네이버쇼핑 베스트','https://search.shopping.naver.com/best/home'],
+  ['📰 네이버 뉴스탭','https://news.naver.com/'],
+];
+$('kwlinks').innerHTML=KWLINKS.map(([t,u])=>`<a class="linkbtn" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
+// ===== 주제 추천 =====
+function genTopics(){
+  const kws=$('kwinput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!kws.length){toast('키워드를 붙여넣으세요');return;}
+  $('topics').innerHTML=kws.map(kw=>{
+    const angle=pick(['후기·효과 총정리','추천 TOP + 고르는 법','실사용 장단점 정리','가격·할인 정보','초보 필독 정보']);
+    const title=`${kw} ${pick(['효과 진짜일까?','추천','후기'])} ${pick(['총정리','한눈에','정리해봤어요'])}`;
+    const intent=pick(['구매 직전(전환↑)','정보 탐색','비교·고민 중']);
+    const kwa=kw.replace(/'/g,"\\'");
+    return `<div class="topic"><div class="kw">🔑 ${esc(kw)}</div><div class="ti">📝 주제: ${esc(angle)}<br>제목 예: "${esc(title)}"</div><div class="in"><span>검색의도: ${intent}</span><button class="btn sec" onclick="useKw('${kwa}')">이 키워드로 글쓰기 →</button></div></div>`;
+  }).join('');
+  toast(kws.length+'개 주제 추천!');
+}
+function useKw(kw){$('cat').value=kw;persist();document.querySelector('nav button[data-tab="write"]').click();$('product').focus();toast('"'+kw+'" 반영됨 — 제품명 입력하세요');}
+
+// ===== 썸네일 메이커 =====
+let thBgIndex=0, thImage=null;
+const THBG=[['#7c3aed','#22d3ee'],['#ef4444','#f59e0b'],['#0ea5e9','#22c55e'],['#111827','#374151'],['#ec4899','#8b5cf6']];
+function initThumb(){
+  $('th-bgs').innerHTML=THBG.map((g,i)=>`<span onclick="pickBg(${i})" title="배경 ${i+1}" style="display:inline-block;width:26px;height:26px;border-radius:6px;cursor:pointer;border:1px solid var(--line);background:linear-gradient(135deg,${g[0]},${g[1]})"></span>`).join(' ');
+}
+function pickBg(i){thBgIndex=i;thImage=null;drawThumb();}
+function loadThumbImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{thImage=img;drawThumb();toast('사진 적용됨');};img.src=r.result;};r.readAsDataURL(f);}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawThumb(){
+  const c=$('th-canvas'),ctx=c.getContext('2d');
+  const wide=$('th-ratio').value==='wide';
+  const W=wide?1200:1080, H=wide?630:1080;
+  c.width=W;c.height=H;
+  if(thImage){
+    const s=Math.max(W/thImage.width,H/thImage.height),iw=thImage.width*s,ih=thImage.height*s;
+    ctx.drawImage(thImage,(W-iw)/2,(H-ih)/2,iw,ih);
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.12)');g.addColorStop(.55,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.82)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }else{
+    const g=THBG[thBgIndex],lg=ctx.createLinearGradient(0,0,W,H);lg.addColorStop(0,g[0]);lg.addColorStop(1,g[1]);ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+    const dg=ctx.createLinearGradient(0,H*0.45,0,H);dg.addColorStop(0,'rgba(0,0,0,0)');dg.addColorStop(1,'rgba(0,0,0,.4)');ctx.fillStyle=dg;ctx.fillRect(0,0,W,H);
+  }
+  const pad=Math.round(W*0.065);
+  const label=($('th-label').value||'').trim();
+  let topY=pad;
+  if(label){
+    const lf=Math.round(W*0.036);
+    ctx.font=`bold ${lf}px "Apple SD Gothic Neo","Pretendard",sans-serif`;
+    const tw=ctx.measureText(label).width, ph=Math.round(lf*2), pw=tw+Math.round(lf*1.4);
+    ctx.fillStyle='#facc15';rr(ctx,pad,topY,pw,ph,ph/2);ctx.fill();
+    ctx.fillStyle='#1a1a1a';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(label,pad+Math.round(lf*0.7),topY+ph/2+1);
+  }
+  const title=($('th-title').value||'여기에 큰 문구가 들어가요').trim();
+  const maxW=W-pad*2;
+  function wrap(f){
+    ctx.font=`bold ${f}px "Apple SD Gothic Neo","Pretendard",sans-serif`;
+    const out=[];
+    title.split('\n').forEach(p=>{let line='';for(const ch of p){if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;}else line+=ch;}out.push(line);});
+    return out;
+  }
+  let fs=Math.round(W*0.11),lines=wrap(fs),lh=fs*1.2;
+  const avail=H-topY-pad-(label?Math.round(W*0.12):0);
+  while(lines.length*lh>avail&&fs>Math.round(W*0.05)){fs-=6;lines=wrap(fs);lh=fs*1.2;}
+  ctx.font=`bold ${fs}px "Apple SD Gothic Neo","Pretendard",sans-serif`;
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=14;ctx.shadowOffsetY=3;ctx.fillStyle='#fff';
+  let y=H-pad-(lines.length-1)*lh;
+  lines.forEach(l=>{ctx.fillText(l,pad,y);y+=lh;});
+  ctx.shadowColor='transparent';
+}
+function downloadThumb(){$('th-canvas').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='네이버_대표썸네일.png';a.click();toast('저장! 블로그 첫 사진으로 넣으세요');},'image/png');}
+function fillFromWrite(){const cat=$('cat').value.trim(),prod=$('product').value.trim(),celeb=$('celeb').value.trim();$('th-label').value=cat;$('th-title').value=(celeb?celeb+' ':'')+(prod||cat)+'\n진짜 효과 있을까?';drawThumb();toast('문구 가져옴 — 다듬어보세요');}
+initThumb();drawThumb();
+</script>
