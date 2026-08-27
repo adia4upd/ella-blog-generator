@@ -421,3 +421,74 @@ function downloadThumb(){$('th-canvas').toBlob(b=>{const a=document.createElemen
 function fillFromWrite(){const cat=$('cat').value.trim(),prod=$('product').value.trim(),celeb=$('celeb').value.trim();$('th-label').value=cat;$('th-title').value=(celeb?celeb+' ':'')+(prod||cat)+'\n진짜 효과 있을까?';drawThumb();toast('문구 가져옴 — 다듬어보세요');}
 initThumb();drawThumb();
 </script>
+
+<!-- 🗓 예약 등록 위젯 — 도도 앱 공용. 화면 설정을 캡처해서 업무지시서 캘린더(로컬 5200)로 보낸다.
+     ⚠️ GitHub Pages(공개 URL)에서 열어도, 이 fetch는 "지금 이 화면을 보고 있는 컴퓨터"의 localhost:5200으로 가므로
+     사장님 맥에서 여실 때만 정상 동작함(다른 사람이 열면 조용히 실패함, 페이지엔 문제 없음). -->
+<div id="dodoSchedFab" style="position:fixed;right:20px;bottom:20px;z-index:99999;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif">
+  <button id="dodoSchedBtn" style="background:#111;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)">🗓 예약 등록</button>
+</div>
+<div id="dodoSchedModal" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);align-items:center;justify-content:center">
+  <div style="background:#161616;color:#eee;border-radius:16px;padding:22px 24px;width:340px;max-width:90vw;font-family:-apple-system,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="font-size:15px;font-weight:800;margin-bottom:4px">🗓 이 설정으로 예약 등록</div>
+    <div style="font-size:11.5px;color:#999;margin-bottom:14px">지금 화면에 입력된 값 그대로 저장해서, 업무지시서 캘린더에서 검수·예약합니다.</div>
+    <label style="font-size:11.5px;color:#aaa;display:block;margin-bottom:3px">날짜</label>
+    <input id="dodoSchedDate" type="date" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;margin-bottom:10px">
+    <label style="font-size:11.5px;color:#aaa;display:block;margin-bottom:3px">시각(선택)</label>
+    <input id="dodoSchedTime" type="time" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;margin-bottom:10px">
+    <label style="font-size:11.5px;color:#aaa;display:block;margin-bottom:3px">업무 제목</label>
+    <input id="dodoSchedTitle" placeholder="예: 이 제품으로 블로그 초안 만들기" style="width:100%;box-sizing:border-box;background:#0a0a0a;border:1px solid #333;border-radius:8px;color:#eee;padding:8px 10px;font-size:13px;margin-bottom:14px">
+    <div id="dodoSchedMsg" style="font-size:11.5px;color:#f66;margin-bottom:8px;display:none"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="dodoSchedCancel" style="background:transparent;border:1px solid #333;color:#ccc;border-radius:8px;padding:8px 14px;font-size:12.5px;cursor:pointer">취소</button>
+      <button id="dodoSchedSubmit" style="background:#fff;color:#111;border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:800;cursor:pointer">등록</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const PROGRAM_NAME = '엘라 블로그 생성기';
+  const CAL_API = 'http://localhost:5200/api/tasks';
+  const btn=document.getElementById('dodoSchedBtn'), modal=document.getElementById('dodoSchedModal'),
+        cancel=document.getElementById('dodoSchedCancel'), submit=document.getElementById('dodoSchedSubmit'),
+        msg=document.getElementById('dodoSchedMsg');
+  function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  btn.onclick=function(){ document.getElementById('dodoSchedDate').value=todayStr(); msg.style.display='none'; modal.style.display='flex'; };
+  cancel.onclick=function(){ modal.style.display='none'; };
+  modal.onclick=function(e){ if(e.target===modal) modal.style.display='none'; };
+
+  function captureSettings(){
+    const state={};
+    document.querySelectorAll('input,select,textarea').forEach(function(el){
+      if(!el.id || el.closest('#dodoSchedModal')) return;
+      if(el.type==='checkbox') state[el.id]=el.checked;
+      else if(el.type==='radio'){ if(el.checked) state[el.id]=el.value; }
+      else if(el.type==='password' || el.type==='file') return;
+      else state[el.id]=el.value;
+    });
+    return state;
+  }
+
+  submit.onclick=async function(){
+    const date=document.getElementById('dodoSchedDate').value;
+    const time=document.getElementById('dodoSchedTime').value;
+    const title=document.getElementById('dodoSchedTitle').value.trim();
+    if(!date || !title){ msg.textContent='날짜와 제목은 꼭 적어주세요.'; msg.style.display='block'; return; }
+    const settings=captureSettings();
+    submit.disabled=true; submit.textContent='등록 중…';
+    try{
+      const r=await fetch(CAL_API,{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({date:date,time:time,title:title,program:PROGRAM_NAME,
+          detail:'['+PROGRAM_NAME+'] 화면에서 예약 등록됨 — 현재 설정 그대로 실행', settings:settings})});
+      if(!r.ok) throw new Error('저장 실패');
+      modal.style.display='none';
+      alert('✅ 예약 요청 등록됨 — 업무지시서 캘린더(localhost:5200)에서 확인하실 수 있어요.');
+    }catch(e){
+      msg.textContent='등록 실패 — 업무지시서 캘린더(5200)가 켜져 있는지 확인해주세요.';
+      msg.style.display='block';
+    }finally{
+      submit.disabled=false; submit.textContent='등록';
+    }
+  };
+})();
+</script>
